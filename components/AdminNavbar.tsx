@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 
 interface AdminNavbarProps {
   userName?: string;
@@ -13,6 +15,13 @@ export default function AdminNavbar({
   userRole = "Administrator",
 }: AdminNavbarProps) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const router = useRouter();
+  const { user, logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    router.push("/auth/login");
+  };
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white shadow-md border-b-2 border-blue-600">
@@ -45,11 +54,11 @@ export default function AdminNavbar({
               className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
               <div className="w-8 h-8 rounded-full bg-gradient-to-r from-green-400 to-blue-500 flex items-center justify-center text-white font-bold text-sm">
-                {userName.charAt(0).toUpperCase()}
+                {(user?.nama_petugas || userName).charAt(0).toUpperCase()}
               </div>
               <div className="hidden sm:block text-left">
-                <p className="text-sm font-semibold text-gray-900">{userName}</p>
-                <p className="text-xs text-gray-600">{userRole}</p>
+                <p className="text-sm font-semibold text-gray-900">{user?.nama_petugas || userName}</p>
+                <p className="text-xs text-gray-600">{user?.role === 'admin' ? 'Administrator' : 'Petugas'}</p>
               </div>
               <span className="text-gray-600">▼</span>
             </button>
@@ -58,8 +67,8 @@ export default function AdminNavbar({
             {isDropdownOpen && (
               <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-50">
                 <div className="px-4 py-2 border-b border-gray-200">
-                  <p className="text-sm font-semibold text-gray-900">{userName}</p>
-                  <p className="text-xs text-gray-600">{userRole}</p>
+                  <p className="text-sm font-semibold text-gray-900">{user?.nama_petugas || userName}</p>
+                  <p className="text-xs text-gray-600">{user?.email || 'admin@alpem.local'}</p>
                 </div>
                 <Link
                   href="/admin/profile"
@@ -80,12 +89,12 @@ export default function AdminNavbar({
                   📋 Activity Log
                 </Link>
                 <hr className="my-2" />
-                <Link
-                  href="/logout"
-                  className="block px-4 py-2 hover:bg-red-50 text-red-600 font-medium"
+                <button
+                  onClick={handleLogout}
+                  className="w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 font-medium"
                 >
                   🚪 Logout
-                </Link>
+                </button>
               </div>
             )}
           </div>
